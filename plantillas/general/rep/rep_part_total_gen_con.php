@@ -1,0 +1,47 @@
+<?php
+/*switch($_filtro2){
+	case 1  : $_tabla1 = 'CAB_ACTA_REG';break;
+	case 2  : $_tabla1 = 'CAB_ACTA_REF';break;
+	case 3  : $_tabla1 = 'CAB_ACTA_MUNI_DIST';break;
+	default : $_tabla1 = 'CAB_ACTA_REG';break;
+}*/
+
+$consulta1="
+SELECT 
+	   NVL(TOT_PARTICIPACION,0) PARTICIPACION_EXT,
+	   NVL(TOT_AUSENTISMO,0) AUSENTISMO_EXT,
+	   NVL(TOT_ELECTORES,0) NELEC_HABIL_EXT
+	  
+FROM (
+       SELECT 
+       	  NVL(SUM(A.NCVAS),0) TOT_PARTICIPACION,
+       	   (NVL(SUM(A.NELEC_HABIL),0)-NVL(SUM(A.NCVAS),0)) TOT_AUSENTISMO, 
+       	   NVL(SUM(A.NELEC_HABIL),0) TOT_ELECTORES 
+       FROM 
+       	 CAB_ACTA_REF A 
+       WHERE 
+       	  A.CESTADO_PROC_ACTA IN (1,7,8,12) AND  SUBSTR(A.CCODI_UBIGEO,1,2) >27 AND
+		  A.CCODI_UBIGEO LIKE '".$_filtro1."%'  
+)
+"; 
+
+$consulta2="
+SELECT 
+	   NVL(TOT_PARTICIPACION,0) PARTICIPACION_NAC,
+	   NVL(TOT_AUSENTISMO,0) AUSENTISMO_NAC,
+	   NVL(TOT_ELECTORES,0) NELEC_HABIL_NAC
+	
+FROM (
+       SELECT 
+       	  NVL(SUM(A.NCVAS),0) TOT_PARTICIPACION,
+       	   (NVL(SUM(A.NELEC_HABIL),0)-NVL(SUM(A.NCVAS),0)) TOT_AUSENTISMO, 
+       	   NVL(SUM(A.NELEC_HABIL),0) TOT_ELECTORES 
+       FROM 
+       	 CAB_ACTA_REF A 
+       WHERE 
+       	  A.CESTADO_PROC_ACTA IN (1,7,8,12) AND  SUBSTR(A.CCODI_UBIGEO,1,2) < 27 AND 
+		  A.CCODI_UBIGEO LIKE '".$_filtro1."%'  
+)
+";
+
+?>

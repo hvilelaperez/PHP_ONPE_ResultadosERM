@@ -1,0 +1,9 @@
+<?php
+/*
+session_start();
+if(!$_SESSION[id] or !$_SERVER["HTTP_REFERER"]){ 
+	header('Location: ./index.htm'); 
+	exit;
+}
+*/
+?>

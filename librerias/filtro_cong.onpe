@@ -1,0 +1,134 @@
+<?php //require ("../librerias/expira.onpe"); ?>
+<?php require ("../config/config.onpe"); ?>
+<?php require ("../librerias/funciones.onpe"); ?>
+<?php
+$conexion	=	conectar(_HOSTDB,_USERDB,_PASSDB);	//DEFINIMOS LA CONEXION
+$consulta	=	"";									//DEFINIMOS LA CONSULTA SQL
+$rs			=	"";									//DEFINIMOS EL RS
+?>
+<html>
+<script language="javascript">
+function evtDist(){
+	if(typeof document.frmcandidato.agpol !="undefined")
+		document.frmcandidato.agpol.value=null;
+	if(typeof document.frmcandidato.cand !="undefined")
+		document.frmcandidato.cand.value=null;
+	document.frmcandidato.submit();
+}
+function evtAgpol(){
+	if(typeof document.frmcandidato.cand !="undefined")
+		document.frmcandidato.cand.value=null;
+	document.frmcandidato.submit();
+}
+function evtSubmit(){
+	if(typeof document.frmcandidato.dist!="undefined")
+		window.parent.top.frames["contexto"].document.formulario1.dist.value=document.frmcandidato.dist.value;
+	if(typeof document.frmcandidato.agpol!="undefined")
+		window.parent.top.frames["contexto"].document.formulario1.agpol.value=document.frmcandidato.agpol.value;
+	if(typeof document.frmcandidato.cand!="undefined")
+		window.parent.top.frames["contexto"].document.formulario1.cand.value=document.frmcandidato.cand.value;
+	window.parent.top.frames["contexto"].document.formulario1.submit();
+}
+</script>
+<script language="javascript" src="../javascript/seguridad_header.js" type="text/javascript"></script>
+<link rel="stylesheet" type="text/css" href="../css/default.css">
+<BODY>
+<script language="javascript" src="../javascript/seguridad_body.js" type="text/javascript"></script>
+<form name="frmcandidato" method="get" action="filtro_cong.onpe" >
+<table align="center">
+	<tr>
+		<td valign="middle" class="arial_contenido_negrita">Distrito Electoral </td>
+	  <td>
+	  	  <select name="dist" class="combo" onChange="javascript:evtDist();" id="dist">
+			<?php
+			$consulta	=	"SELECT 
+								T.CDIST_ELEC, 
+								T.TDESC_DIST_ELEC 
+							FROM 
+								TAB_DISTRITO_ELECTORAL T 
+							WHERE
+								T.CDIST_ELEC!='000000'
+							ORDER BY T.TDESC_DIST_ELEC";
+			$rs			=	consultar($conexion, $consulta);		
+					while($fila	=	extraer($rs)){
+			?>
+ 				<option value="<?=$fila['CDIST_ELEC']?>"
+				<?php 
+				if ($fila['CDIST_ELEC']==$_REQUEST["dist"]) { 
+					echo "selected";
+				} ?><?=$fila['TDESC_AGRUPOL']?> ><?=$fila['TDESC_DIST_ELEC']?></option>
+			<?php
+			}
+			?>
+	    </select>
+	  </td>
+<?php
+if (!empty($_REQUEST['dist']) && $_REQUEST["dist"]!="T"){ 
+?>
+	  <td valign="middle" class="arial_contenido_negrita">Organizaci&oacute;n Pol&iacute;tica </td>
+	  <td>
+	  <select name="agpol" class="combo"  onChange="javascript:evtAgpol();"  id="select2">
+		<option value="T" selected>TODOS</option>
+		<?php
+		$consulta	=	"SELECT 
+							M.CCODI_AGRUPOL,
+							M.TDESC_AGRUPOL 
+						FROM 
+							CAT_AGRUPOL M 
+						WHERE 
+							M.CCODI_AGRUPOL IN (SELECT 
+													DISTINCT(T.CCODI_AGRUPOL) 
+												FROM 
+													CAT_CANDIDATO T 
+												WHERE T.CDIST_ELEC='".$_REQUEST["dist"]."')";
+		$rs	=	consultar($conexion, $consulta);
+		while($fila	=	extraer($rs)){
+		?>
+	    <option value="<?=$fila['CCODI_AGRUPOL']?>"
+		<?php if( $_REQUEST['agpol'] == $fila['CCODI_AGRUPOL']) {
+				echo "selected";
+		}?>>
+		<?=$fila['TDESC_AGRUPOL']?></option>
+		<?php
+		}
+		?>
+	  </select></td>
+</tr>
+<tr>
+<?php
+}
+if (!empty($_REQUEST['agpol']) && $_REQUEST["agpol"]!="T"){ 
+?>
+	<td valign="middle" class="arial_contenido_negrita">Candidato</td>
+      <td>
+	  <select name="cand" class="combo" id="select">
+	    <option value="T" selected>TODOS</option>
+        <?php
+	  $consulta="SELECT 
+	  				M.CCODI_CAND,
+					M.TAPEL_PATCAND||' '||M.TAPEL_MATCAND||' '||M.TNOMB_CAND AS TNOMBRE_CAND
+				 FROM 
+				 	CAT_CANDIDATO M 
+				 WHERE 
+				 	M.CDIST_ELEC='".$_REQUEST["dist"]."' 
+					AND M.CCODI_AGRUPOL='".$_REQUEST["agpol"]."'";
+$rs	=	consultar($conexion, $consulta);		
+while($fila	=	extraer($rs)){
+?>
+	    <option value="<?=$fila['CCODI_CAND']?>"
+				<?php if( $_REQUEST['cand'] == $fila['CCODI_CAND']) {
+				echo "selected";
+		}?>><?=$fila['TNOMBRE_CAND']?></option>
+        <?php }
+?>
+      </select>
+</td>
+<?php
+}
+?><td></td>
+<td><input type="button" value="Consultar" class="combo" onClick="javascript:evtSubmit();"></td>
+</tr>
+</table>
+</form>
+</BODY>
+</html>

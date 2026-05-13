@@ -1,0 +1,246 @@
+<?
+ /*
+    Este archivo contiene todas las funciones para el acceso y manejo
+    de la base de datos, por default se va a trabajar con ORACLE.
+ */
+
+ function conectar($hostdb,$userdb,$passdb){
+    $link=OCILogon($userdb,$passdb,$hostdb);
+    return $link;
+ }
+
+ function consultar($link, $sql){
+    $stmt = OCIParse($link, $sql);
+    $siError = OCIError($stmt);
+    if($siError['code']){
+	print $siError['message'];
+        OCIRollback($link);
+	echo "Error: Consulta inadecuada!";
+	exit;
+    }
+    $query = OCIExecute($stmt, OCI_DEFAULT);
+    $select = substr($sql,0,6);
+    if($select!="SELECT"){
+	OCICommit($link);
+    }
+    return $stmt;
+ }
+
+ function filas($link, $sql){
+    $stmt = OCIParse($link, $sql);
+    OCIExecute($stmt);
+    $num = OCIFetchStatement($stmt,$nRes);
+    return $num;
+ }
+
+ function extraer($stmt){
+    OCIFetchInto($stmt, &$result, OCI_ASSOC+OCI_RETURN_NULLS);
+    return $result;
+ }
+
+ function cerrar($link){
+    $close = OCILogOff($link);
+    return $close;
+ }
+
+ function numrows($query){
+    $num = OCIRowCount($query); //Only update or insert SQL
+    return $num;
+ }
+
+ function numFilas($query){
+    $num = OCIFetchStatement($query,$nRes);
+    return $num;
+ }
+
+ function ShowResultQuery($layer,$point){
+    @$queryRes = $layer->queryByPoint($point,MS_SINGLE,5);
+
+    if($queryRes == MS_SUCCESS){
+	if($layer->getNumResults() > 0){
+	    $layer->open();
+	    $selFields = explode(",", $layer->getMetaData("RESULT_FIELDS"));
+	    $numFields = count($selFields);
+	    $oRes = $layer->getResult(0);
+	    $oShape =  $layer->getShape($oRes->titleindex,$oRes->shapeindex);
+	    $aResBoundBox =  array($oShape->bounds->minx,$oShape->bounds->miny,
+		     $oShape->bounds->maxx,$oShape->bounds->maxy);
+	    for($j=0; $j<$numFields; $j++){
+		$getValues[$j] = $oShape->values[$selFields[$j]];
+	    }
+	    $oShape->free();
+        }
+    }else{
+	$getValues[0] = "No Resultados...";
+    }
+    return $getValues;
+ }
+
+ function Paginacion($num,$pag,$npag,$url){
+    $li = $npag*$pag;
+    $pf = ($num - ($num%$npag))/$npag;
+    $lt = ($num%$npag==0) ? ($pf-1) : $pf;
+    $newi = $pag - 1;
+    $newf = $pag + 1;
+    $y1 = "$url&pag=$newi";
+    $y2 = "$url&pag=$newf";
+    $limite = $li + $npag;
+    if(empty($pag) || ($pag==0)){
+	$pag = 1;
+	$li = 0;
+	$newf = 1;
+	$y1 = "#";
+    }
+    if(($num<=$limite)&&($num>=$li)){
+	$y2 = "#";
+    }
+
+    $last = ($y2=="#") ? "#" : "$url&pag=$lt";
+    $first = ($y1=="#") ? "#" : "$url&pag=0";
+
+    $n = ($num > $limite) ? $limite : $num;
+    $valor[0] = " WHERE ROWNUM <= $limite) WHERE RNUM > $li";
+    $valor[1] = "<a href=$first class=whitelink><< First</a> <a href=$y1 class=whitelink>< Prev</a> [$n of $num] <a href=$y2 class=whitelink>Next ></a> <a href=$last class=whitelink>Last >></a>";
+    return $valor;
+ }
+
+ function YesNo(){
+    $numargs = func_num_args();
+    $result = "No";
+    if(func_get_arg(0) > 0){
+        $result = "Yes";
+	if($numargs>1){
+	    $result .= "&nbsp;(<a href=#>".func_get_arg(1)."...</a>)";
+	}
+    }
+    return $result;
+ }
+
+ function CodeValue($string,$schema,$link){
+    if(empty($string)){
+	$result = "";
+    }else{
+	$nVal = substr_count($string,",");
+	if($nVal>0){
+	    $sVars = split(",",$string);
+	    $sql = "SELECT CODEDESCR VALRES FROM $schema.TBLCODE WHERE CODEID IN ($string)";
+
+	    $stmt = consultar($link,$sql);
+	    while($row = extraer($stmt)){
+		$result .= $row["VALRES"]."<br>";
+	    }
+	}else{
+	    $sql = "SELECT CODEDESCR VALRES FROM $schema.TBLCODE WHERE CODEID=$string";
+	    $stmt = consultar($link,$sql);
+	    $row = extraer($stmt);
+	    $result = $row["VALRES"];
+	}
+    }
+    return $result;
+ }
+ function barra_estado() {
+ $txt_barra_esta="onClick=\"javascript:window.status='ONPE'\" onmouseout=\"javascript:window.status='ONPE'\" onFocus=\"window.status='ONPE';return true\" onMouseUp=\"window.status='ONPE'\" onMouseDown=\"window.status='ONPE'\" onmouseover=\"window.status='ONPE';return true\"";
+ return $txt_barra_esta;
+ }
+ function cadena_valida($cad_valida,$opcion){
+	 switch($opcion) {
+		case 3:
+			//NUMEROS ENTEROS SIN DECIMALES
+			$lon_cadena = strlen($cad_valida);
+			$car_validos = '0123456789';
+			for($i=0;$i < $lon_cadena;$i++){
+				if (substr_count($car_validos,substr($cad_valida,$i,1))){
+				} else {
+				return false;
+				break;
+				}
+			}
+			return true;
+		break;
+		case 7:
+			//NUMEROS ENTEROS SIN DECIMALES
+			$lon_cadena = strlen($cad_valida);
+			$car_validos = 'ABCDEFGHIJKLMNOPQRSTUVWYXZ0123456789abcdefghijklmnopqrstuvwxyz';
+			for($i=0;$i < $lon_cadena;$i++){
+				if (substr_count($car_validos,substr($cad_valida,$i,1))){
+				} else {
+				return false;
+				break;
+				}
+			}
+			return true;
+		break;
+		default:
+			return false;
+	 }
+ }
+ function cols_actas($num_cols){
+ switch ($num_cols) {
+ 	case 0:
+		return "";
+		break;
+	case 1:
+		return "";
+		break;
+	case 2:
+		return "colspan='2'";
+		break;
+	case 3:
+		return "colspan='3'";
+		break;
+	case 4:
+		return "colspan='4'";
+		break;
+	case 5:
+		return "colspan='5'";
+		break;
+	case 6:
+		return "colspan='6'";
+		break;
+	case 7:
+		return "colspan='7'";
+		break;
+	case 8:
+		return "colspan='8'";
+		break;
+	case 9:
+		return "colspan='9'";
+		break;
+	case 10:
+		return "colspan='10'";
+		break;
+	default:
+		return "colspan='10'";
+		break;
+ } 
+}
+
+function scan_Dir($dir) {
+   $arrfiles = array();
+   if (is_dir($dir)) {
+       if ($handle = opendir($dir)){
+           chdir($dir);
+           while (false !== ($file = readdir($handle))) { 
+               if ($file != "." && $file != "..") { 
+                   if (is_dir($file)) { 
+                       $arr = scan_Dir($file);
+                       foreach ($arr as $value) {
+                           $arrfiles[] = $dir."/".$value;
+                       }
+                   } else {
+                       $arrfiles[] = $dir."/".$file;
+                   }
+               }
+           }
+           chdir("../");
+       }
+       closedir($handle);
+   }
+   return $arrfiles;
+}
+
+
+
+
+
+?>

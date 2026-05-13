@@ -1,0 +1,20 @@
+<?php
+$filename = "D:/IMAGENES/C10016/AC/ACERMC1001615500101_1.gif"
+$w=$_REQUEST['w'];
+$h=$_REQUEST['h'];
+$x=isset($_REQUEST['x'])?$_REQUEST['x']:0;
+$y=isset($_REQUEST['y'])?$_REQUEST['y']:0;
+
+$w = 60;
+$h = 200;
+$x = ;
+$y = ;
+//$filename=$_REQUEST['src'];
+header('Content-type: image/gif');
+header('Content-Disposition: attachment; filename='.$src);
+$image = imagecreatefromgif($filename); 
+$crop = imagecreatetruecolor($w,$h);
+imagecopy ( $crop, $image, 0, 0, $x, $y, $w, $h );
+imagegif($crop);
+//<img src="crop.php?x=10&y=20&w=30&h=40&src=photo.jpg"> 
+?>

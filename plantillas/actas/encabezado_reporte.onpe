@@ -1,0 +1,24 @@
+<?php
+switch($_filtro2){
+	case 1  : $_titulo = 'Elección Presidente/Vicepresidente Regional';break;
+	case 2  : $_titulo = 'Elección Consejero Regional';break;
+	case 3  : $_titulo = 'Elección Municipal Provincial';break;
+	case 4  : $_titulo = 'Elección Municipal Distrital';break;
+	case 5  : $_titulo = 'Referéndum';break;
+	default : $_titulo = 'Elecciones Regionales y Municipales 2010';break;
+}
+?>
+<table border="0" align="center">
+<tr>
+ <td><div align="center" style="border:0px "><strong><font color="#1D539A" face="Arial, Helvetica, sans-serif"><?=$_titulo?></font></strong></div></td>
+</tr>
+<?php 
+if($txt_titulo!=''){ 
+?>
+<tr>
+ <td><div align="center" class="encabezado"><?=$txt_titulo?></div></td>
+</tr> 
+<?
+}
+?>
+</table>

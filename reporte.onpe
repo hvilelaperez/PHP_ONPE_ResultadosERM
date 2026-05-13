@@ -1,0 +1,65 @@
+<?php 
+include ("config/config.onpe");
+function scan_Dir($dir) {
+   $arrfiles = array();
+   if (is_dir($dir)) {
+       if ($handle = opendir($dir)){
+           chdir($dir);
+           while (false !== ($file = readdir($handle))) { 
+               if ($file != "." && $file != "..") { 
+                   if (is_dir($file)) { 
+                       $arr = scan_Dir($file);
+                       foreach ($arr as $value) {
+                           $arrfiles[] = $dir."/".$value;
+                       }
+                   } else {
+                       $arrfiles[] = $dir."/".$file;
+                   }
+               }
+           }
+           chdir("../");
+       }
+       closedir($handle);
+   }
+   return $arrfiles;
+}
+?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<title>REPORTE</title>
+</head>
+
+<body>
+<table>
+ <tr bgcolor="#CCCCCC" style="font-family:Verdana, Arial, Helvetica, sans-serif; font-size:10px; color:#000000; font-weight:bold">
+	<td align="center">CENTRO DE<br /> COMPUTO</td>
+	<td align="center">TOTAL<br /> ACTAS PUBLICADAS</td>
+	<td align="center">TOTAL<br /> RESOLUCIONES PUBLICADAS</td> 
+ </tr>
+<?php
+for($_num=1;$_num<=100;$_num++){
+		$_path_imagen_actas=_PATH_IMG."C10". str_pad($_num,3,0,STR_PAD_LEFT)."/AC";
+		$_path_imagen_resol=_PATH_IMG."C10". str_pad($_num,3,0,STR_PAD_LEFT)."/RE";
+	    $archivos_ac = count(scan_Dir($_path_imagen_actas));
+		$archivos_re = count(scan_Dir($_path_imagen_resol));
+		$ac_tot1 += $archivos_ac;
+		$ac_tot2 += $archivos_re;
+?>
+ <tr style="font-family:Verdana, Arial, Helvetica, sans-serif; font-size:10px; color:#000000">
+	<td align="center"><?="C10". str_pad($_num,3,0,STR_PAD_LEFT)?></td>
+	<td align="center"><?=$archivos_ac?></td>
+	<td align="center"><?=$archivos_re?></td>
+ </tr>
+<?php
+}
+?> 
+ <tr style="font-family:Verdana, Arial, Helvetica, sans-serif; font-size:10px; color:#000000; font-weight:bold">
+	<td align="center">100</td>
+	<td align="center"><?=$ac_tot1?></td>
+	<td align="center"><?=$ac_tot2?></td>
+ </tr>
+</table>
+</body>
+</html>

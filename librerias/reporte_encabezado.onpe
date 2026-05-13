@@ -1,0 +1,29 @@
+<script for=window event=onload language="javascript">
+  window.cabecera_reporte.style.display="none";
+</script>
+<script for=window event=onbeforeprint language="javascript">
+  window.cabecera_reporte.style.display="inline";
+</script>
+<script for=window event=onafterprint language="javascript">
+  window.cabecera_reporte.style.display="none";
+</script>
+<div id='cabecera_reporte' style="display:none">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" >
+  <tr>
+    <td width="200" rowspan="3"><img src="../../imagenes/site/logo_onpe.gif" width="65" height="45">&nbsp;&nbsp;</td>
+    <td width="589"><div align="center" class="negrita tahoma 15"><?=" ELECCIONES REGIONALES Y MUNICIPALES 2010 "?></div></td>
+    <td width="60" class="negrita tahoma 13">Fecha: </td>
+    <td width="140" class="negrita tahoma 13"><?=date('d/m/Y')?></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td class="negrita tahoma 13">Hora: </td>
+    <td class="negrita tahoma 13"><?=date('H:i:s')?></td>
+  </tr>
+  <tr>
+    <td>&nbsp;</td>
+    <td class="normal12"></td>
+    <td class="normal12"></td>
+  </tr>
+</table>
+</div>

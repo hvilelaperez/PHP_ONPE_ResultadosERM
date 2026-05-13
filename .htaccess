@@ -1,0 +1,5 @@
+php_value register_global Off
+AddType application/x-httpd-php .php .onpe .inc
+php_value allow_url_fopen Off
+php_value memory_limit 64M
+DirectoryIndex index.html index.onpe index.htm
